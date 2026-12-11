@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>NEXORA AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#fff;color:#202123;
+ font-family:Arial,sans-serif;height:100dvh;overflow:hidden
+}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.app{display:flex;height:100dvh}
+
+/* SIDEBAR */
+.sidebar{
+ width:265px;background:#f7f7f8;
+ display:flex;flex-direction:column;padding:14px;
+ border-left:1px solid #eee;flex-shrink:0;
+ transition:.25s;z-index:20
+}
+.brand{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:8px 5px 25px;font-size:22px;font-weight:800;
+ letter-spacing:-1px
+}
+.brand span{color:#888}
+.icon-btn{
+ border:0;background:transparent;border-radius:8px;
+ font-size:21px;padding:7px
+}
+.icon-btn:hover{background:#e9e9e9}
+.new-chat{
+ width:100%;padding:12px;background:#fff;
+ border:1px solid #ddd;border-radius:9px;
+ text-align:right;font-size:14px
+}
+.new-chat:hover{background:#eee}
+.side-label{
+ color:#999;font-size:12px;margin:25px 7px 10px
+}
+.history{flex:1;overflow-y:auto}
+.history-item{
+ padding:12px;border-radius:8px;font-size:13px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ cursor:pointer;margin-bottom:3px
+}
+.history-item:hover{background:#e9e9e9}
+.history-item.active{background:#e8e8e8}
+.profile{
+ border-top:1px solid #ddd;padding:15px 5px 5px;
+ font-size:13px
+}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+ height:58px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 20px;
+ border-bottom:1px solid #f1f1f1
+}
+.top-title{font-size:15px;font-weight:bold}
+.top-title span{color:#999;font-weight:normal}
+.content{
+ flex:1;overflow-y:auto;padding:25px 16px 170px;
+ scroll-behavior:smooth
+}
+.welcome{
+ min-height:65%;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;text-align:center
+}
+.welcome h1{font-size:30px;margin:0 0 12px}
+.welcome p{font-size:14px;color:#888}
+.suggestions{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:12px;width:min(600px,100%);margin-top:30px
+}
+.suggestion{
+ text-align:right;background:#fff;border:1px solid #e5e5e5;
+ padding:17px;border-radius:13px;color:#222
+}
+.suggestion:hover{background:#f8f8f8}
+.suggestion strong{font-size:14px}
+.suggestion p{font-size:12px;color:#888;margin-bottom:0}
+
+/* CHAT */
+.messages{
+ width:min(760px,100%);margin:auto;
+ display:flex;flex-direction:column;gap:25px
+}
+.message{
+ display:flex;gap:12px;align-items:flex-start;
+ line-height:1.9;font-size:15px
+}
+.avatar{
+ width:32px;height:32px;flex-shrink:0;
+ background:#111;color:#fff;border-radius:50%;
+ display:grid;place-items:center;font-weight:bold;
+ font-size:12px
+}
+.user .avatar{background:#eee;color:#333}
+.message-body{flex:1;min-width:0}
+.user .message-body{
+ flex:initial;max-width:85%;background:#f2f2f2;
+ padding:10px 16px;border-radius:18px
+}
+.message-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.message-actions{margin-top:7px}
+.message-actions button{
+ border:0;background:transparent;color:#999;
+ padding:5px;font-size:14px
+}
+
+/* INPUT */
+.composer-area{
+ position:absolute;bottom:0;left:0;right:0;
+ padding:25px 15px 12px;
+ background:linear-gradient(transparent,#fff 18%)
+}
+.composer{
+ width:min(760px,100%);margin:auto;
+ border:1px solid #ddd;border-radius:20px;
+ background:#fff;padding:12px 14px;
+ box-shadow:0 3px 12px #00000008
+}
+.composer textarea{
+ display:block;width:100%;border:0;outline:0;
+ resize:none;min-height:35px;max-height:150px;
+ font-size:15px;padding:7px;background:transparent;
+ line-height:1.6
+}
+.composer-bottom{
+ display:flex;align-items:center;justify-content:space-between
+}
+.composer-tools{display:flex;gap:8px}
+.round-btn{
+ width:35px;height:35px;border:0;
+ border-radius:50%;background:#f3f3f3;font-size:18px
+}
+.send{
+ width:37px;height:37px;border:0;border-radius:50%;
+ background:#111;color:white;font-size:21px
+}
+.send:disabled{background:#aaa}
+.disclaimer{
+ text-align:center;color:#999;font-size:10px;
+ margin-top:10px
+}
+.mobile-overlay{display:none}
+
+/* MOBILE */
+@media(max-width:700px){
+ .sidebar{
+ position:fixed;right:-280px;top:0;bottom:0;
+ width:265px;box-shadow:0 0 30px #0001
+ }
+ .sidebar.open{right:0}
+ .mobile-overlay.show{
+ display:block;position:fixed;inset:0;
+ background:#0004;z-index:15
+ }
+ .topbar{padding:0 12px}
+ .welcome h1{font-size:23px}
+ .content{padding:20px 13px 155px}
+ .suggestions{gap:8px}
+ .suggestion{padding:13px}
+ .composer-area{padding:20px 10px 10px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+
+ <div class="brand">
+  <div>NEXORA <span>AI</span></div>
+  <button class="icon-btn" onclick="toggleSidebar()">×</button>
+ </div>
+
+ <button class="new-chat" onclick="newChat()">＋ محادثة جديدة</button>
+
+ <div class="side-label">المحادثات السابقة</div>
+ <div class="history" id="history"></div>
+
+ <div class="profile">◉ حساب المستخدم</div>
+
+</aside>
+
+<main class="main">
+
+ <header class="topbar">
+  <button class="icon-btn" onclick="toggleSidebar()">☰</button>
+  <div class="top-title">NEXORA AI <span>⌄</span></div>
+  <button class="icon-btn" onclick="newChat()">＋</button>
+ </header>
+
+ <section class="content" id="content">
+
+  <div class="welcome" id="welcome">
+   <h1>بماذا يمكنني مساعدتك؟</h1>
+   <p>ابدأ محادثة جديدة مع NEXORA AI</p>
+
+   <div class="suggestions">
+
+    <button class="suggestion" onclick="suggest('ساعدني في كتابة مقال احترافي')">
+     <strong>✧ الكتابة والإبداع</strong>
+     <p>اكتب محتوى وأفكاراً جديدة</p>
+    </button>
+
+    <button class="suggestion" onclick="suggest('ساعدني في كتابة كود برمجي')">
+     <strong>⌘ البرمجة</strong>
+     <p>اكتب الأكواد وراجعها</p>
+    </button>
+
+    <button class="suggestion" onclick="suggest('اشرح لي موضوعاً صعباً بطريقة سهلة')">
+     <strong>◉ التعلم</strong>
+     <p>تعلم موضوعات جديدة</p>
+    </button>
+
+    <button class="suggestion" onclick="suggest('اقترح علي أفكار مشاريع مربحة')">
+     <strong>✧ الأفكار</strong>
+     <p>اكتشف فرصاً وأفكاراً</p>
+    </button>
+
+   </div>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+ </section>
+
+ <div class="composer-area">
+
+  <div class="composer">
+
+   <textarea id="prompt"
+    placeholder="اسأل NEXORA AI..."
+    rows="1"
+    oninput="resizeInput(this)"
+    onkeydown="handleKey(event)"></textarea>
+
+   <div class="composer-bottom">
+
+    <div class="composer-tools">
+     <button class="round-btn" onclick="document.getElementById('file').click()">＋</button>
+     <input type="file" id="file" hidden>
+    </div>
+
+    <button class="send" id="send" onclick="sendMessage()">↑</button>
+
+   </div>
+
+  </div>
+
+  <div class="disclaimer">
+   NEXORA AI قد يقدم معلومات غير دقيقة. تحقق من المعلومات المهمة.
+  </div>
+
+ </div>
+
+</main>
+</div>
+
+<script>
+
+let chats=[];
+let currentChat=null;
+
+function toggleSidebar(){
+ document.getElementById('sidebar').classList.toggle('open');
+ document.getElementById('overlay').classList.toggle('show');
+}
+
+function saveChats(){
+ localStorage.setItem('nexora_chats',JSON.stringify(chats));
+}
+
+function loadSavedChats(){
+ try{
+  chats=JSON.parse(localStorage.getItem('nexora_chats'))||[];
+ }catch(e){chats=[]}
+ renderHistory();
+}
+
+function newChat(){
+ currentChat=null;
+ document.getElementById('messages').innerHTML='';
+ document.getElementById('welcome').style.display='flex';
+ document.getElementById('prompt').value='';
+ document.getElementById('prompt').style.height='35px';
+ document.getElementById('content').scrollTop=0;
+ document.getElementById('sidebar').classList.remove('open');
+ document.getElementById('overlay').classList.remove('show');
+ renderHistory();
+}
+
+function resizeInput(el){
+ el.style.height='auto';
+ el.style.height=Math.min(el.scrollHeight,150)+'px';
+}
+
+function handleKey(e){
+ if(e.key==='Enter'&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+}
+
+function suggest(text){
+ document.getElementById('prompt').value=text;
+ sendMessage();
+}
+
+function addMessage(text,type){
+ const row=document.createElement('div');
+ row.className='message '+type;
+
+ const avatar=document.createElement('div');
+ avatar.className='avatar';
+ avatar.textContent=type==='user'?'أ':'N';
+
+ const body=document.createElement('div');
+ body.className='message-body';
+
+ const messageText=document.createElement('div');
+ messageText.className='message-text';
+ messageText.textContent=text;
+
+ body.appendChild(messageText);
+
+ if(type==='assistant'){
+  const actions=document.createElement('div');
+  actions.className='message-actions';
+
+  const copy=document.createElement('button');
+  copy.textContent='▢ نسخ';
+  copy.onclick=()=>navigator.clipboard.writeText(text);
+
+  actions.appendChild(copy);
+  body.appendChild(actions);
+ }
+
+ row.appendChild(avatar);
+ row.appendChild(body);
+
+ document.getElementById('messages').appendChild(row);
+
+ scrollBottom();
+
+ return messageText;
+}
+
+function scrollBottom(){
+ const content=document.getElementById('content');
+ content.scrollTop=content.scrollHeight;
+}
+
+function sendMessage(){
+ const input=document.getElementById('prompt');
+ const text=input.value.trim();
+ if(!text)return;
+
+ if(!currentChat){
+  currentChat={
+   id:Date.now(),
+   title:text.substring(0,35),
+   messages:[]
+  };
+  chats.unshift(currentChat);
+ }
+
+ document.getElementById('welcome').style.display='none';
+
+ currentChat.messages.push({role:'user',text:text});
+ addMessage(text,'user');
+
+ input.value='';
+ input.style.height='35px';
+
+ const reply='تم استلام رسالتك بنجاح. واجهة NEXORA AI جاهزة، لكن لم يتم ربط محرك الذكاء الاصطناعي بعد. سيتم تفعيل الردود الحقيقية عند إعداد الخادم وربط نموذج AI.';
+
+ currentChat.messages.push({role:'assistant',text:reply});
+ addMessage(reply,'assistant');
+
+ saveChats();
+ renderHistory();
+}
+
+function renderHistory(){
+ const history=document.getElementById('history');
+ history.innerHTML='';
+
+ chats.forEach(chat=>{
+  const item=document.createElement('div');
+  item.className='history-item'+
+   (currentChat&&currentChat.id===chat.id?' active':'');
+
+  item.textContent=chat.title;
+  item.onclick=()=>loadChat(chat.id);
+  history.appendChild(item);
+ });
+}
+
+function loadChat(id){
+ currentChat=chats.find(c=>c.id===id);
+ if(!currentChat)return;
+
+ document.getElementById('welcome').style.display='none';
+
+ const messages=document.getElementById('messages');
+ messages.innerHTML='';
+
+ currentChat.messages.forEach(m=>{
+  addMessage(m.text,m.role==='user'?'user':'assistant');
+ });
+
+ document.getElementById('sidebar').classList.remove('open');
+ document.getElementById('overlay').classList.remove('show');
+
+ renderHistory();
+}
+
+loadSavedChats();
+
+</script>
+</body>
+</html>
